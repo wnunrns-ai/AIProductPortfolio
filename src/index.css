@@ -921,8 +921,115 @@ h3 {
   }
 }
 
+.pending-bubble {
+  border-style: dashed;
+}
+
+.typing-dots {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.typing-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dots i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing-dots i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes typing-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.chat-error {
+  width: min(100%, 680px);
+  padding: 12px 14px;
+  border: 1px solid #f0cfcb;
+  border-radius: 12px;
+  background: #fdf3f2;
+  color: #8c2b22;
+  font-size: 0.9rem;
+}
+
+.chat-error p {
+  color: inherit;
+}
+
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.error-actions button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #c45a4e;
+  border-radius: 8px;
+  background: #c45a4e;
+  color: white;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.error-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-actions button.error-secondary {
+  border-color: #e2b7b2;
+  background: white;
+  color: #8c2b22;
+}
+
+.quota-inline {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.76rem;
+  opacity: 0.85;
+}
+
+.chips button:disabled,
+.composer button:disabled:hover {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border-color: var(--line);
+  background: #f1f4f6;
+  color: var(--muted);
+}
+
+.composer button:disabled {
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .typing-dots i {
+    animation: none;
   }
 }

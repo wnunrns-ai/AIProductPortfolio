@@ -10,7 +10,7 @@ export const site = {
   brandLabel: "王君升作品集",
   sampleBadge: "求职作品集",
   skipLinkLabel: "跳到主要内容",
-  footer: "个人求职作品集 · AI 面试官为本地预设问答演示",
+  footer: "个人求职作品集 · AI 面试官为实时模型演示，回答基于本人简历资料",
 }
 
 export const navItems = [
@@ -203,99 +203,37 @@ export function formatIndex(index: number) {
 
 export type InterviewItem = {
   question: string
-  keywords: string[]
-  answer: string
 }
 
 export const interview = {
   eyebrow: "AI 面试官",
-  title: "向候选人提问",
-  lead: "招聘方可以点选以下推荐问题，或在下方输入问题，查看基于王君升真实经历整理的本地预设回答。",
-  modeLabel: "本地预设问答演示",
-  modeDetail: "回答基于本人提供的真实经历整理，为本地预设内容；未接入大模型，不会上传你输入的问题。",
-  welcomeLabel: "使用说明",
+  title: "王君升 AI 数字分身",
+  lead: "由大模型实时生成回答，知识范围来自王君升的真实简历与项目资料。支持自由提问、多轮追问和快捷提问。",
+  modeLabel: "AI 数字分身 · 实时生成",
+  modeDetail: "回答由 SiliconFlow 模型实时生成，并非固定预设文本；输入内容会发送至后端接口用于生成回答，请勿输入敏感个人信息。",
+  welcomeLabel: "开场介绍",
   welcome:
-    "你好，我是王君升。你可以点击下方的推荐问题，查看我基于真实项目与管理经历准备的回答；也可以在输入框中提问（仅匹配本地预设内容）。如需进一步交流，欢迎通过主页底部的电话或邮箱联系我。",
+    "你好，我是王君升的 AI 数字分身。我会结合王君升的真实简历与项目经历回答面试问题；资料里没有的信息我不会编造。你可以自由提问，也可以点击下方推荐问题开始。",
   userLabel: "招聘方提问",
-  assistantLabel: "王君升的预设回答",
-  recommendLabel: "推荐问题（共 6 题）",
+  assistantLabel: "王君升的 AI 数字分身",
+  recommendLabel: "推荐问题（点击实时调用模型）",
   clearLabel: "清空对话",
   sendLabel: "发送",
-  inputPlaceholder: "输入问题，仅匹配本地预设",
-  empty: "请先输入或点选一个问题。",
-  fallback:
-    "本地预设问答暂未覆盖这个问题。你可以点选上方 6 个推荐问题，或通过主页上的电话、邮箱直接与我交流。",
+  thinkingLabel: "思考中…",
+  thinkingText: "数字分身正在思考，推理模型可能需要几秒到几十秒，请稍候…",
+  retryLabel: "重试上一条",
+  closeErrorLabel: "关闭提示",
+  inputPlaceholder: "输入面试问题，Enter 发送（支持多轮追问）",
+  quotaLabel: "本浏览器今日剩余演示次数",
+  dailyLimit: 30,
   items: [
-    {
-      question: "你为什么从业务管理转向 AI 产品方向？",
-      keywords: ["为什么转", "转向ai", "转方向", "业务管理转", "转产品", "为什么做ai"],
-      answer:
-        "我本科读的是通信工程专业，毕业后在斑马 AI 教育做团队管理与业务运营。转向 AI 产品方向不是凭空转行，而是从一线业务里走出来的：\n\n1. 业务中遇到了真问题：销售辅导里有大量重复性的聊天记录分析工作，单次辅导要占用管理人员不少时间。\n2. 亲手验证过 AI 的价值：我主动调研、部署并验证 AI 工具，编写教程推动它在管理团队中使用，让工具在约 45 名管理人员中应用，单次辅导耗时从约 10—15 分钟缩短到 3—5 分钟。\n3. 完整做过一次产品交付：我还独立规划并借助 AI 开发了商户经营管理小程序，把需求分析、功能规划、交互设计、AI 辅助开发和测试完整走了一遍。\n\n这些经历让我确认，我想把一线业务理解、需求分析能力和 AI 工具实践结合起来，做能真正解决问题、可以交付使用的 AI 产品。",
-    },
-    {
-      question: "你是如何发现销售辅导中的 AI 应用机会的？",
-      keywords: ["发现", "机会", "怎么想到", "哪里想到", "契机"],
-      answer:
-        "机会来自我每天在做的一线管理工作。当时我负责团队管理与业务运营，发现销售辅导环节有大量重复性的聊天记录分析工作：管理人员要给出有针对性的辅导，就得先花时间去读、去梳理聊天记录，单次辅导大约需要 10—15 分钟。\n\n我判断这个环节适合用 AI 辅助，主要有三个原因：一是发生频率高，管理团队日常都要做；二是输入明确，核心材料就是销售聊天记录；三是输出容易核对，AI 生成的辅导建议好不好、能不能用，管理者看一遍就能判断，而且最终辅导决策仍由人来做。\n\n所以我没有停留在想法上，而是接着去调研工具、部署验证、编写教程并在团队内部推广。",
-    },
-    {
-      question: "你如何验证 AI 工具确实提高了效率？",
-      keywords: ["验证", "提高效率", "提效", "怎么衡量", "有没有效果", "效率"],
-      answer:
-        "我主要看两件事：工具到底有没有被真正用起来，以及单次辅导耗时有没有实质下降。\n\n在推广过程中，我先自己完成工具的部署和实际使用验证，确认它能基于销售聊天记录生成辅导建议，再编写使用教程推动内部使用。最终的效果体现在两个可说明的数字上：\n\n- 覆盖范围：推动工具在约 45 名管理人员中应用，而不是只有我自己试用。\n- 时间变化：单次辅导耗时从约 10—15 分钟缩短到 3—5 分钟。\n\n同时我把工具定位在“辅助分析和生成建议”，辅导内容是否合适仍由管理人员判断，避免只追求省时间而忽略辅导质量。",
-    },
-    {
-      question: "商户记账小程序为什么这样设计？",
-      keywords: ["小程序", "记账", "商户", "这样设计", "怎么设计", "设计思路"],
-      answer:
-        "设计逻辑是从中小商户最具体的三个麻烦出发，而不是先堆功能：纸质记账不方便、多门店查询麻烦、账款追踪不清楚。\n\n对应到功能上，我优先规划了三个核心模块：\n1. 多门店管理：让有不止一家门店的商户能集中查看和管理各门店。\n2. 营业日历：把日常经营记录和营业日历结合起来，方便按日期回看核对。\n3. 账款状态管理：单独呈现账款状态，减少遗漏和反复翻账。\n\n在这个项目里，我独立负责需求分析、功能规划、交互设计、AI 辅助开发与测试。另外，OCR 识别是我想进一步减少手动录入的探索方向，目前还在探索中、没有上线，所以我不会把它当作已实现功能来讲。",
-    },
-    {
-      question: "你在项目中使用 AI 编程时，如何判断生成的代码是否可用？",
-      keywords: ["ai编程", "代码", "可用", "生成代码", "辅助开发", "chatgpt", "判断代码"],
-      answer:
-        "我不会把 AI 生成的代码直接当成可用成品，而是把它当作初稿，用“方案对照 + 实际测试”来判断。\n\n第一，先看方案和边界：在让 AI 写代码前，先明确要实现的功能、模块怎么划分、输入输出是什么。拿小程序来说，先确定多门店管理、营业日历、账款状态管理的逻辑，再看生成代码是否实现了这些规则。\n\n第二，修改适配后再测试：AI 生成的代码往往需要结合项目实际情况修改。在小程序项目里，我会对开发出来的功能做测试，发现不符合需求的地方就改代码再测。\n\n第三，软硬件项目必须上实物联调：在基于 STM32、Wi-Fi 和 Socket 通信的智能家居项目里，ChatGPT 生成的代码我会先做修改，然后放到真实硬件上做实物测试和软硬件联调——比如下发灯光、空调控制指令后，核对设备实际动作和返回的状态反馈是否一致。跑通真实设备闭环，才算代码可用。",
-    },
-    {
-      question: "如果一家 PCB 企业想引入 AI，你会先从哪个环节入手？",
-      keywords: ["pcb", "环节", "入手", "先", "引进", "引入ai"],
-      answer:
-        "如果是一家 PCB 制造企业，我不会建议一上来同时改造研发、生产、销售和售后，而会优先考虑从销售环节的“询盘信息整理”入手（这是方案思路，不是我的已实施客户案例）。\n\n原因有三点：\n1. 输入现成：询盘通常来自邮件或已有沟通记录，包含层数、板材、数量、交期、特殊要求等相对明确的字段。\n2. 结果容易核对：AI 把信息整理成结构化清单、标出还没问清的项目后，销售一眼就能核对，错了也不会直接造成对外承诺。\n3. 效果信号清楚：可以先看报价前漏问、返工沟通是否减少。价格和交期仍由授权人员决定，不让 AI 自动报价。\n\n跑通这个场景、让销售真正愿意用后，再考虑往客诉分诊、研发规范检索等相邻环节复制。详细拆解可以看网站上的“企业 AI 赋能方案”页面。",
-    },
+    { question: "你为什么从业务管理转向 AI 产品方向？" },
+    { question: "你是如何发现销售辅导中的 AI 应用机会的？" },
+    { question: "你如何验证 AI 工具确实提高了效率？" },
+    { question: "商户记账小程序为什么这样设计？" },
+    { question: "你在项目中使用 AI 编程时，如何判断生成的代码是否可用？" },
+    { question: "如果一家 PCB 企业想引入 AI，你会先从哪个环节入手？" },
   ] satisfies InterviewItem[],
-}
-
-function normalizeQuestion(value: string) {
-  return value.toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, "")
-}
-
-export function answerQuestion(input: string) {
-  const text = normalizeQuestion(input)
-  if (!text) {
-    return interview.empty
-  }
-  const exact = interview.items.find((item) => normalizeQuestion(item.question) === text)
-  if (exact) {
-    return exact.answer
-  }
-
-  let bestItem: InterviewItem | undefined
-  let bestScore = 0
-  for (const item of interview.items) {
-    let score = 0
-    for (const keyword of item.keywords) {
-      const normalizedKeyword = normalizeQuestion(keyword)
-      if (normalizedKeyword && text.includes(normalizedKeyword)) {
-        score += normalizedKeyword.length
-      }
-    }
-    if (score > bestScore) {
-      bestScore = score
-      bestItem = item
-    }
-  }
-
-  return bestItem ? bestItem.answer : interview.fallback
 }
 
 export type SolutionScene = {
