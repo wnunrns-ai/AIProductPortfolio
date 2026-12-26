@@ -67,6 +67,7 @@ export function InterviewPage() {
   const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage])
   const [draft, setDraft] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [streamingText, setStreamingText] = useState("")
   const [errorInfo, setErrorInfo] = useState<ErrorState>(null)
   const [usage, setUsage] = useState(readTodayUsage)
 
@@ -92,7 +93,7 @@ export function InterviewPage() {
     if (container) {
       container.scrollTop = container.scrollHeight
     }
-  }, [messages, isLoading, errorInfo])
+  }, [messages, isLoading, streamingText, errorInfo])
 
   useEffect(() => {
     return () => abortRef.current?.abort()
@@ -124,8 +125,18 @@ export function InterviewPage() {
     setMessages(baseMessages)
     setDraft("")
     setErrorInfo(null)
+    setStreamingText("")
     setIsLoading(true)
     setUsage({ date: getTodayKey(), count: usedToday + 1 })
+
+    let streamedSoFar = ""
+
+    const commitAssistantText = (finalText: string) => {
+      const clean = finalText.trim()
+      if (!clean) return
+      setMessages((current) => [...current, { id: nextIdRef.current++, role: "assistant", text: clean }])
+      setStreamingText("")
+    }
 
     try {
       const response = await fetch("/.netlify/functions/interview", {
@@ -135,22 +146,73 @@ export function InterviewPage() {
         signal: controller.signal,
       })
 
-      const data = (await response.json().catch(() => null)) as ApiPayload | null
-      const reply = typeof data?.reply === "string" ? data.reply.trim() : ""
-      if (!response.ok || !reply) {
+      const contentType = response.headers.get("content-type") || ""
+      if (!response.ok || contentType.includes("application/json") || !response.body) {
+        const rawText = await response.text().catch(() => "")
+        let data: ApiPayload | null = null
+        try {
+          data = JSON.parse(rawText) as ApiPayload
+        } catch {
+          data = null
+        }
         const serverError = typeof data?.error === "string" && data.error.trim() ? data.error : ""
         throw new Error(
           serverError ||
             (response.ok
               ? "模型返回内容为空，请点击重试。"
-              : `接口暂时不可用（HTTP ${response.status}）。请确认后端 Functions 已启动或已部署到 Netlify。`),
+              : `接口连接暂时中断或超时（HTTP ${response.status}），请点击“重试上一条”再试一次。`),
         )
       }
 
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let lineBuffer = ""
+      let streamErrorMessage = ""
+
+      const handleLine = (rawLine: string) => {
+        const line = rawLine.trim()
+        if (!line) return
+        try {
+          const item = JSON.parse(line) as { type?: string; text?: unknown; error?: unknown }
+          if (item.type === "delta" && typeof item.text === "string") {
+            streamedSoFar += item.text
+            if (seq === requestSeqRef.current) setStreamingText(streamedSoFar)
+          } else if (item.type === "error" && typeof item.error === "string") {
+            streamErrorMessage = item.error
+          }
+        } catch {
+          // 忽略不完整的行，由下一轮拼接处理
+        }
+      }
+
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        lineBuffer += decoder.decode(value, { stream: true })
+        const lines = lineBuffer.split("\n")
+        lineBuffer = lines.pop() ?? ""
+        for (const l of lines) handleLine(l)
+        if (streamErrorMessage) break
+      }
+      if (!streamErrorMessage && lineBuffer.trim()) handleLine(lineBuffer)
+      void reader.cancel().catch(() => {})
+
       if (seq !== requestSeqRef.current) return
-      setMessages((current) => [...current, { id: nextIdRef.current++, role: "assistant", text: reply }])
+
+      if (streamedSoFar.trim()) {
+        commitAssistantText(streamedSoFar)
+      } else if (streamErrorMessage) {
+        throw new Error(streamErrorMessage)
+      } else {
+        throw new Error("模型本次未返回有效正文，请点击“重试上一条”再试一次。")
+      }
     } catch (error) {
       if (seq !== requestSeqRef.current) return
+      if (streamedSoFar.trim()) {
+        // 网络中途波动时保留已经显示出来的回答，不整段丢失
+        commitAssistantText(streamedSoFar)
+        return
+      }
       const isAbort = error instanceof DOMException && error.name === "AbortError"
       const message = isAbort
         ? "等待回答超时了，可能是模型思考较久。请点击下方“重试上一条”再试一次。"
@@ -161,6 +223,7 @@ export function InterviewPage() {
     } finally {
       window.clearTimeout(timer)
       if (seq === requestSeqRef.current) {
+        setStreamingText("")
         setIsLoading(false)
       }
     }
@@ -173,6 +236,7 @@ export function InterviewPage() {
     setMessages([welcomeMessage])
     setDraft("")
     setErrorInfo(null)
+    setStreamingText("")
     setIsLoading(false)
   }
 
@@ -211,14 +275,18 @@ export function InterviewPage() {
           {isLoading && (
             <article className="bubble assistant pending-bubble">
               <p className="bubble-role">{interview.assistantLabel}</p>
-              <p className="bubble-text">
-                <span className="typing-dots" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                </span>
-                {interview.thinkingText}
-              </p>
+              {streamingText ? (
+                <p className="bubble-text">{streamingText}</p>
+              ) : (
+                <p className="bubble-text">
+                  <span className="typing-dots" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {interview.thinkingText}
+                </p>
+              )}
             </article>
           )}
 
